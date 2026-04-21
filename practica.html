@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tareas</title>
+    <style>
+        /* Tipografía y reset general */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #2d3748;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        /* Tarjeta principal que contiene todo */
+        .contenedor {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 36px 32px;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2b6cb0;
+            margin-bottom: 24px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        /* Fila de entrada + botón */
+        .entrada {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: none; /* Oculto visualmente, accesible para lectores de pantalla */
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            border: 2px solid #bee3f8;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s ease;
+            color: #2d3748;
+            background-color: #ebf8ff;
+        }
+
+        input[type="text"]:focus {
+            border-color: #3182ce;
+            background-color: #ffffff;
+        }
+
+        input[type="text"]::placeholder {
+            color: #a0aec0;
+        }
+
+        /* Botón principal "Agregar Tarea" */
+        #agregar {
+            padding: 10px 18px;
+            background-color: #3182ce;
+            color: #ffffff;
+            border: 2px solid #2b6cb0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            white-space: nowrap;
+        }
+
+        #agregar:hover {
+            background-color: #2b6cb0;
+        }
+
+        #agregar:active {
+            transform: scale(0.97);
+        }
+
+        /* Lista sin viñetas */
+        #listataareas {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Cada ítem de tarea */
+        #listataareas li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        #listataareas li:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+        }
+
+        /* Texto de la tarea ocupa el espacio disponible */
+        #listataareas li span {
+            flex: 1;
+            font-size: 0.95rem;
+            cursor: pointer; /* Indica que se puede hacer clic para completar */
+        }
+
+        /* Clase que aplica el tachado al completar — se mantiene igual que el original */
+        .completada {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        /* Botón "Completar" */
+        .btn-completar {
+            padding: 6px 12px;
+            background-color: #c6f6d5;
+            color: #276749;
+            border: 2px solid #9ae6b4;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-completar:hover {
+            background-color: #9ae6b4;
+        }
+
+        /* Botón "Eliminar" */
+        .btn-eliminar {
+            padding: 6px 12px;
+            background-color: #fed7d7;
+            color: #9b2c2c;
+            border: 2px solid #feb2b2;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-eliminar:hover {
+            background-color: #feb2b2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor">
+        <h1>Lista de Tareas</h1>
+
+        <div class="entrada">
+            <label for="tarea">Tarea:</label>
+            <input type="text" id="tarea" name="tarea" placeholder="Escribe una tarea…">
+            <button id="agregar">Agregar Tarea</button>
+        </div>
+
+        <ul id="listataareas"></ul>
+    </div>
+
+    <script>
+        // Captura de elementos del DOM
+        const listaTareas = document.getElementById('listataareas');
+        const botonAgregar = document.getElementById('agregar');
+        const inputTarea = document.getElementById('tarea');
+
+        // Agregar Tarea al hacer clic en el botón
+        botonAgregar.addEventListener('click', function() {
+            const tarea = inputTarea.value.trim();
+
+            // Validación: no permitir tareas vacías
+            if (tarea !== '') {
+                const li = document.createElement('li');
+
+                // Crear elemento de texto que muestra la tarea
+                const textoTarea = document.createElement('span');
+                textoTarea.textContent = tarea;
+
+                // Completar Tarea: agrega o quita la clase 'completada' (tacha el texto)
+                const btnCompletar = document.createElement('button');
+                btnCompletar.textContent = 'Completar';
+                btnCompletar.className = 'btn-completar';
+                btnCompletar.addEventListener('click', function() {
+                    textoTarea.classList.toggle('completada');
+                });
+
+                // Eliminar Tarea: remueve el elemento <li> de la lista
+                const btnEliminar = document.createElement('button');
+                btnEliminar.textContent = 'Eliminar';
+                btnEliminar.className = 'btn-eliminar';
+                btnEliminar.addEventListener('click', function() {
+                    listaTareas.removeChild(li);
+                });
+
+                // Ensamblar el elemento y agregarlo a la lista
+                li.appendChild(textoTarea);
+                li.appendChild(btnCompletar);
+                li.appendChild(btnEliminar);
+                listaTareas.appendChild(li);
+
+                // Limpiar el campo de texto
+                inputTarea.value = '';
+            } else {
+                // BOM: mensaje de alerta si el campo está vacío
+                alert('Por favor, escribe una tarea antes de agregar.');
+            }
+        });
+    </script>
+</body>
+</html>
